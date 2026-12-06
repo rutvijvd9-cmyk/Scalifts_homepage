@@ -107,6 +107,9 @@ export function LegacySceneHost({ page }: { page: LegacyPageData }) {
       document.addEventListener = origDocAdd;
     }
 
+    // Capture canvases created for THIS page before any future DOM swap
+    const pageCanvases = Array.from(root.querySelectorAll('canvas'));
+
     return () => {
       disposed = true;
       root.removeEventListener('click', onLinkClick);
@@ -124,16 +127,16 @@ export function LegacySceneHost({ page }: { page: LegacyPageData }) {
         document.removeEventListener(type, listener, options);
       }
 
-      // Release WebGL contexts on unmount so GPU memory does not accumulate across route changes
-      root.querySelectorAll('canvas').forEach((canvas) => {
+      // Release WebGL contexts for THIS page's canvases only (after listeners are detached)
+      for (const canvas of pageCanvases) {
         const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
         gl?.getExtension('WEBGL_lose_context')?.loseContext();
-      });
+      }
     };
   }, [page, router]);
 
   return (
-    <div id="main-content" className="scalifts-scene-host">
+    <div id="main-content" key={page.key} className="scalifts-scene-host">
       <style dangerouslySetInnerHTML={{ __html: page.css }} />
       <div ref={containerRef} dangerouslySetInnerHTML={{ __html: page.html }} />
     </div>
