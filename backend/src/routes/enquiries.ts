@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import type { DataStore } from '../db/store.js';
+import { sendEnquiryNotifications } from '../notifications/email.js';
 import { hashIp } from '../security/crypto.js';
 
 const optionalTrimmed = (max: number) =>
@@ -39,9 +40,16 @@ export function createEnquiriesRouter(store: DataStore): Router {
     }
 
     const { _gotcha: _, ...data } = parsed.data;
-    const result = await store.createEnquiryAndLead({
+    const enquiryInput = {
       ...data,
       ipHash: req.ip ? hashIp(req.ip) : undefined,
+    };
+    const result = await store.createEnquiryAndLead(enquiryInput);
+
+    void sendEnquiryNotifications({
+      referenceNumber: result.referenceNumber,
+      duplicateDetected: Boolean(result.duplicateOfLeadId),
+      enquiry: enquiryInput,
     });
 
     res.status(201).json({

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: scalifts-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: scalifts-db
+          property: connectionString
+      - key: CORS_ORIGIN
+        value: https://www.scalifts.com,https://scalifts.com
+      - key: SESSION_TTL_HOURS
+        value: "12"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: Scalifts <onboarding@resend.dev>
+      - key: NOTIFY_EMAIL
+        sync: false
+
+databases:
+  - name: scalifts-db
+    plan: free
+    databaseName: scalifts
+    user: scalifts
