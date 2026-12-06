@@ -74,7 +74,7 @@ test('health, enquiries, duplicate detection, and honeypot', async () => {
     });
     assert.equal(bot.status, 400);
 
-    // Valid consultation enquiry
+    // Valid consultation enquiry with empty goals (uses selected needs)
     const first = await reqJson(baseUrl, '/api/enquiries', {
       method: 'POST',
       body: JSON.stringify({
@@ -84,7 +84,7 @@ test('health, enquiries, duplicate detection, and honeypot', async () => {
         email: 'asha@brand.example',
         company: 'Brand Co',
         needs: ['Commerce & Marketplaces', 'Growth & Discovery'],
-        requirements: 'Launch Shopify Plus + Amazon storefront in Q3.',
+        requirements: '',
       }),
     });
     assert.equal(first.status, 201);

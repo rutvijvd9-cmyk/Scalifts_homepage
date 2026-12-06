@@ -20,9 +20,24 @@ const enquirySchema = z.object({
   engagement: optionalTrimmed(100),
   market: optionalTrimmed(150),
   timeline: optionalTrimmed(100),
-  requirements: z.string().trim().min(5).max(5000),
+  requirements: z.string().trim().max(5000).default(''),
   // Honeypot field for bot/spam prevention: must stay empty
   _gotcha: z.string().max(0).optional(),
+}).superRefine((data, ctx) => {
+  if (data.formType === 'quick' && data.requirements.length < 5) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['requirements'],
+      message: 'Please enter at least 5 characters describing your requirements.',
+    });
+  }
+  if (data.formType === 'consultation' && data.requirements.length === 0 && data.needs.length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['needs'],
+      message: 'Select at least one capability or describe your goals.',
+    });
+  }
 });
 
 export function createEnquiriesRouter(store: DataStore): Router {
@@ -41,6 +56,7 @@ export function createEnquiriesRouter(store: DataStore): Router {
     const { _gotcha: _, ...data } = parsed.data;
     const result = await store.createEnquiryAndLead({
       ...data,
+      requirements: data.requirements || 'To be discussed',
       ipHash: req.ip ? hashIp(req.ip) : undefined,
     });
 
