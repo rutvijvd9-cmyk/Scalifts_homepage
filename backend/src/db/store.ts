@@ -82,6 +82,7 @@ export interface DataStore {
   createEnquiryAndLead(input: CreateEnquiryInput): Promise<EnquiryResult>;
   listLeads(filters: { status?: LeadStatus; priority?: LeadPriority; q?: string }): Promise<LeadRecord[]>;
   updateLead(id: string, patch: { status?: LeadStatus; priority?: LeadPriority; assignedTo?: string | null; tags?: string[]; notes?: string; nextFollowUpAt?: string | null }, actorUserId: string): Promise<LeadRecord | null>;
+  deleteLead(id: string, actorUserId: string): Promise<boolean>;
   logAudit(actorUserId: string | null, action: string, entityType: string, entityId: string, metadata?: Record<string, unknown>): Promise<void>;
 }
 
@@ -292,6 +293,33 @@ export class PgStore implements DataStore {
     return leads.find((l) => l.id === id) ?? null;
   }
 
+  async deleteLead(id: string, actorUserId: string): Promise<boolean> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const res = await client.query(`DELETE FROM leads WHERE id = $1 RETURNING enquiry_id`, [id]);
+      if (!res.rows[0]) {
+        await client.query('ROLLBACK');
+        return false;
+      }
+      const enquiryId: string | null = res.rows[0].enquiry_id ?? null;
+      if (enquiryId) {
+        await client.query(`DELETE FROM enquiries WHERE id = $1`, [enquiryId]);
+      }
+      await client.query(
+        `INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata) VALUES ($1, 'lead.deleted', 'lead', $2, $3)`,
+        [actorUserId, id, JSON.stringify({ enquiryId })]
+      );
+      await client.query('COMMIT');
+      return true;
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
   async logAudit(actorUserId: string | null, action: string, entityType: string, entityId: string, metadata: Record<string, unknown> = {}): Promise<void> {
     await this.pool.query(
       `INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata) VALUES ($1,$2,$3,$4,$5)`,
@@ -411,6 +439,15 @@ export class MemoryStore implements DataStore {
     this.leads.set(id, updated);
     await this.logAudit(actorUserId, 'lead.updated', 'lead', id, patch);
     return updated;
+  }
+
+  async deleteLead(id: string, actorUserId: string): Promise<boolean> {
+    const existing = this.leads.get(id);
+    if (!existing) return false;
+    this.leads.delete(id);
+    if (existing.enquiryId) this.enquiries.delete(existing.enquiryId);
+    await this.logAudit(actorUserId, 'lead.deleted', 'lead', id, { enquiryId: existing.enquiryId });
+    return true;
   }
 
   async logAudit(actorUserId: string | null, action: string, entityType: string, entityId: string, metadata: Record<string, unknown> = {}): Promise<void> {

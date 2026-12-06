@@ -62,5 +62,14 @@ export function createLeadsRouter(store: DataStore): Router {
     res.json({ lead: updated });
   });
 
+  router.delete('/:id', requireAuth, requirePermission('leads:delete'), async (req, res) => {
+    const deleted = await store.deleteLead(String(req.params.id), req.authUser!.id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Lead not found.' });
+      return;
+    }
+    res.status(204).send();
+  });
+
   return router;
 }

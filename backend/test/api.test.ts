@@ -173,6 +173,25 @@ test('auth, session revocation, and RBAC on CRM leads', async () => {
     assert.equal(salesPatch.status, 200);
     assert.equal(salesPatch.body.lead.status, 'contacted');
 
+    // Sales cannot delete -> 403; Admin can delete -> 204
+    const salesDel = await reqJson(baseUrl, `/api/leads/${leadId}`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${salesToken}` },
+    });
+    assert.equal(salesDel.status, 403);
+
+    const adminLogin = await reqJson(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'admin@scalifts.com', password: 'StrongPass!123' }),
+    });
+    const adminToken = adminLogin.body.token as string;
+    const adminDel = await reqJson(baseUrl, `/api/leads/${leadId}`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(adminDel.status, 204);
+    assert.equal(store.leads.size, 0);
+
     // Immediate access revocation
     store.users.get('sales-1')!.isActive = false;
     const revokedUser = await reqJson(baseUrl, '/api/auth/me', {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  deleteLead,
   getMe,
   listLeads,
   login,
@@ -110,6 +111,20 @@ export function InternalPortal() {
     }
   }
 
+  async function handleDelete(lead: LeadItem) {
+    if (!token) return;
+    const label = lead.enquiry?.referenceNumber || lead.enquiry?.name || 'this enquiry';
+    if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+    setFeedback('Deleting...');
+    try {
+      await deleteLead(token, lead.id);
+      setLeads((prev) => prev.filter((l) => l.id !== lead.id));
+      setFeedback('Deleted.');
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Delete failed.');
+    }
+  }
+
   if (loading) {
     return (
       <main id="main-content" style={{ maxWidth: '520px', margin: '80px auto', padding: '0 24px' }}>
@@ -175,6 +190,7 @@ export function InternalPortal() {
   }
 
   const canWrite = user.permissions.includes('*') || user.permissions.includes('leads:write');
+  const canDelete = user.permissions.includes('*') || user.permissions.includes('leads:delete');
 
   return (
     <main id="main-content" style={{ maxWidth: '1180px', margin: '0 auto', padding: '40px 24px' }}>
@@ -328,6 +344,15 @@ export function InternalPortal() {
                     style={{ padding: '7px 14px', backgroundColor: 'var(--scalifts-navy)', color: 'var(--scalifts-ivory)', border: 'none', cursor: 'pointer', fontSize: '13px' }}
                   >
                     Save Note
+                  </button>
+                ) : null}
+                {canDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(lead)}
+                    style={{ padding: '7px 14px', backgroundColor: 'transparent', color: '#8b2626', border: '1px solid #8b2626', cursor: 'pointer', fontSize: '13px' }}
+                  >
+                    Delete
                   </button>
                 ) : null}
               </div>

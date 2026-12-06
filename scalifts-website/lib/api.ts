@@ -127,3 +127,14 @@ export async function updateLead(
   if (!res.ok) throw new Error(data?.error || 'Unable to update lead.');
   return data.lead as LeadItem;
 }
+
+export async function deleteLead(token: string, id: string): Promise<void> {
+  const res = await fetch(`/api/leads/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data?.error || 'Unable to delete enquiry.');
+  }
+}
