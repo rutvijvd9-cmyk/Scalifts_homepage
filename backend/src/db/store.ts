@@ -65,7 +65,10 @@ export interface LeadRecord {
     name: string;
     email: string;
     company: string | null;
+    phone: string | null;
     interest: string | null;
+    needs: string[];
+    requirements: string;
     formType: string;
     sourcePage: string;
   };
@@ -222,7 +225,8 @@ export class PgStore implements DataStore {
     const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
     const res = await this.pool.query(
       `SELECT l.*, e.reference_number, e.name AS e_name, e.email AS e_email, e.company AS e_company,
-              e.interest AS e_interest, e.form_type AS e_form_type, e.source_page AS e_source_page
+              e.phone AS e_phone, e.interest AS e_interest, e.needs AS e_needs,
+              e.requirements AS e_requirements, e.form_type AS e_form_type, e.source_page AS e_source_page
        FROM leads l
        LEFT JOIN enquiries e ON e.id = l.enquiry_id
        ${where}
@@ -246,7 +250,10 @@ export class PgStore implements DataStore {
         name: r.e_name,
         email: r.e_email,
         company: r.e_company,
+        phone: r.e_phone ?? null,
         interest: r.e_interest,
+        needs: r.e_needs ?? [],
+        requirements: r.e_requirements ?? '',
         formType: r.e_form_type,
         sourcePage: r.e_source_page,
       } : undefined,
@@ -364,7 +371,10 @@ export class MemoryStore implements DataStore {
         name: input.name,
         email: input.email,
         company: input.company ?? null,
+        phone: input.phone ?? null,
         interest: input.interest ?? null,
+        needs: input.needs,
+        requirements: input.requirements,
         formType: input.formType,
         sourcePage: input.sourcePage,
       },
