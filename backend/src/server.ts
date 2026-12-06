@@ -7,8 +7,15 @@ import { env } from './config/env.js';
 import { PgStore } from './db/store.js';
 import { hashPassword } from './security/crypto.js';
 
+function normalizeDbUrl(raw: string, isProd: boolean): string {
+  if (!isProd) return raw;
+  const u = new URL(raw);
+  u.searchParams.delete('sslmode');
+  return u.toString();
+}
+
 const pool = new Pool({
-  connectionString: env.DATABASE_URL,
+  connectionString: normalizeDbUrl(env.DATABASE_URL, env.NODE_ENV === 'production'),
   ssl: env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined,
 });
 
