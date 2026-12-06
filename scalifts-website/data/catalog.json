@@ -1,0 +1,284 @@
+{
+  "divisions": [
+    {
+      "slug": "commerce",
+      "name": "Commerce & Marketplaces",
+      "title": "Commerce services | Scalifts",
+      "h1": "A world of commerce."
+    },
+    {
+      "slug": "growth",
+      "name": "Growth & Discovery",
+      "title": "Growth services | Scalifts",
+      "h1": "Build a brand. Be discovered."
+    },
+    {
+      "slug": "sales",
+      "name": "Sales & Conversion",
+      "title": "Sales services | Scalifts",
+      "h1": "Every conversation matters."
+    },
+    {
+      "slug": "support",
+      "name": "Customer & Product Support",
+      "title": "Support services | Scalifts",
+      "h1": "A partnership that stays."
+    },
+    {
+      "slug": "technology",
+      "name": "Technology & Automation",
+      "title": "Technology services | Scalifts",
+      "h1": "Built for the way you work."
+    }
+  ],
+  "services": [
+    {
+      "slug": "ajio",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "AJIO marketplace management | Scalifts",
+      "h1": "Present your products on AJIO."
+    },
+    {
+      "slug": "amazon",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Amazon marketplace management | Scalifts",
+      "h1": "Present your products on Amazon."
+    },
+    {
+      "slug": "catalogue-management",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Catalogue & product listings | Scalifts",
+      "h1": "Make every product easier to understand."
+    },
+    {
+      "slug": "flipkart",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Flipkart marketplace management | Scalifts",
+      "h1": "Present your products on Flipkart."
+    },
+    {
+      "slug": "marketplace-storefronts",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Marketplace storefronts | Scalifts",
+      "h1": "Build a recognizable destination for your brand."
+    },
+    {
+      "slug": "meesho",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Meesho marketplace management | Scalifts",
+      "h1": "Present your products on Meesho."
+    },
+    {
+      "slug": "myntra",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Myntra marketplace management | Scalifts",
+      "h1": "Present your products on Myntra."
+    },
+    {
+      "slug": "product-graphics",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Product graphics | Scalifts",
+      "h1": "Let the product make the first impression."
+    },
+    {
+      "slug": "shopify",
+      "division": "commerce",
+      "divisionName": "Commerce & Marketplaces",
+      "title": "Shopify store development & management | Scalifts",
+      "h1": "A storefront that works for your business."
+    },
+    {
+      "slug": "aeo",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Answer engine optimization (AEO) | Scalifts",
+      "h1": "Make your expertise easier to find in answers."
+    },
+    {
+      "slug": "brand-building",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Brand building | Scalifts",
+      "h1": "Give your business a distinctive presence."
+    },
+    {
+      "slug": "creative-graphics",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Creative graphics | Scalifts",
+      "h1": "Make every brand touchpoint recognizable."
+    },
+    {
+      "slug": "geo",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Generative engine optimization (GEO) | Scalifts",
+      "h1": "Help AI discovery understand your business."
+    },
+    {
+      "slug": "meta-advertising",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Meta advertising | Scalifts",
+      "h1": "Reach people with a purposeful campaign."
+    },
+    {
+      "slug": "seo",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Search engine optimization (SEO) | Scalifts",
+      "h1": "Make your website easier to discover."
+    },
+    {
+      "slug": "website-optimization",
+      "division": "growth",
+      "divisionName": "Growth & Discovery",
+      "title": "Website optimization | Scalifts",
+      "h1": "Make the website work harder."
+    },
+    {
+      "slug": "customer-requirement-calls",
+      "division": "sales",
+      "divisionName": "Sales & Conversion",
+      "title": "Customer requirement calls | Scalifts",
+      "h1": "Listen before you offer a solution."
+    },
+    {
+      "slug": "lead-follow-ups",
+      "division": "sales",
+      "divisionName": "Sales & Conversion",
+      "title": "Lead follow-up calling | Scalifts",
+      "h1": "Keep the conversation moving."
+    },
+    {
+      "slug": "order-confirmation",
+      "division": "sales",
+      "divisionName": "Sales & Conversion",
+      "title": "Order confirmation calls | Scalifts",
+      "h1": "Give every order a clear next step."
+    },
+    {
+      "slug": "outsourced-sales",
+      "division": "sales",
+      "divisionName": "Sales & Conversion",
+      "title": "Outsourced sales teams | Scalifts",
+      "h1": "A dedicated team for your customer conversations."
+    },
+    {
+      "slug": "ai-product-support",
+      "division": "support",
+      "divisionName": "Customer & Product Support",
+      "title": "AI product support | Scalifts",
+      "h1": "Help users get more from your AI product."
+    },
+    {
+      "slug": "customer-support",
+      "division": "support",
+      "divisionName": "Customer & Product Support",
+      "title": "Customer support | Scalifts",
+      "h1": "Support that stays with your customers."
+    },
+    {
+      "slug": "ecommerce-support",
+      "division": "support",
+      "divisionName": "Customer & Product Support",
+      "title": "E-commerce website support | Scalifts",
+      "h1": "Keep your online store supported."
+    },
+    {
+      "slug": "saas-support",
+      "division": "support",
+      "divisionName": "Customer & Product Support",
+      "title": "SaaS platform support | Scalifts",
+      "h1": "Give your software users a dependable support experience."
+    },
+    {
+      "slug": "technical-support",
+      "division": "support",
+      "divisionName": "Customer & Product Support",
+      "title": "Technical support | Scalifts",
+      "h1": "Help users keep moving."
+    },
+    {
+      "slug": "ai-chatbots",
+      "division": "technology",
+      "divisionName": "Technology & Automation",
+      "title": "AI chatbot development | Scalifts",
+      "h1": "Create useful conversations, not just automated replies."
+    },
+    {
+      "slug": "application-development",
+      "division": "technology",
+      "divisionName": "Technology & Automation",
+      "title": "Application development | Scalifts",
+      "h1": "Turn your requirements into an application."
+    },
+    {
+      "slug": "custom-crm",
+      "division": "technology",
+      "divisionName": "Technology & Automation",
+      "title": "Custom CRM development | Scalifts",
+      "h1": "Build customer operations around your workflow."
+    },
+    {
+      "slug": "ecommerce-websites",
+      "division": "technology",
+      "divisionName": "Technology & Automation",
+      "title": "E-commerce website development | Scalifts",
+      "h1": "Build a store around your customer journey."
+    },
+    {
+      "slug": "whatsapp-api",
+      "division": "technology",
+      "divisionName": "Technology & Automation",
+      "title": "WhatsApp Business API | Scalifts",
+      "h1": "Connect with customers where they already converse."
+    }
+  ],
+  "articles": [
+    {
+      "slug": "custom-crm",
+      "title": "When does your business need a custom CRM? | Scalifts Insights",
+      "h1": "When does your business need a custom CRM?",
+      "html": ""
+    },
+    {
+      "slug": "lead-follow-up",
+      "title": "Build a better lead follow-up process | Scalifts Insights",
+      "h1": "Build a better lead follow-up process",
+      "html": ""
+    },
+    {
+      "slug": "marketplace-catalogue",
+      "title": "One catalogue. Multiple marketplaces. | Scalifts Insights",
+      "h1": "One catalogue. Multiple marketplaces.",
+      "html": ""
+    },
+    {
+      "slug": "search-answer-discovery",
+      "title": "From search to answers: SEO, AEO and GEO | Scalifts Insights",
+      "h1": "From search to answers: SEO, AEO and GEO",
+      "html": ""
+    },
+    {
+      "slug": "shopify-launch",
+      "title": "Before you launch your Shopify store | Scalifts Insights",
+      "h1": "Before you launch your Shopify store",
+      "html": ""
+    },
+    {
+      "slug": "support-first",
+      "title": "What a support-first business looks like | Scalifts Insights",
+      "h1": "What a support-first business looks like",
+      "html": ""
+    }
+  ]
+}

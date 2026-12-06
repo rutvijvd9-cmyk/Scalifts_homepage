@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: scalifts-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scalifts}
+      POSTGRES_USER: ${POSTGRES_USER:-scalifts}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scalifts_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - scalifts_pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scalifts} -d ${POSTGRES_DB:-scalifts}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  scalifts_pgdata:

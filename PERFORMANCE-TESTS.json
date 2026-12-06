@@ -1,0 +1,124 @@
+[
+  {
+    "page": "index.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "14",
+    "cost_ms": "9.1",
+    "paused_idle": true,
+    "chapter_camera": "0.954",
+    "offscreen_idle": true
+  },
+  {
+    "page": "about.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "14",
+    "cost_ms": "5.1",
+    "paused_idle": true,
+    "chapter_camera": "0.977",
+    "offscreen_idle": true
+  },
+  {
+    "page": "solutions.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "14",
+    "cost_ms": "8.5",
+    "paused_idle": true,
+    "chapter_camera": "0.948",
+    "offscreen_idle": true
+  },
+  {
+    "page": "technology/index.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "15",
+    "cost_ms": "14.3",
+    "paused_idle": true,
+    "offscreen_idle": true
+  },
+  {
+    "page": "contact.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "page": "insights.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "page": "commerce/shopify.html",
+    "width": 1440,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "page": "index.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "14",
+    "cost_ms": "9.7",
+    "paused_idle": true,
+    "chapter_camera": "0.966",
+    "offscreen_idle": true
+  },
+  {
+    "page": "about.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "14",
+    "cost_ms": "6.7",
+    "paused_idle": true,
+    "chapter_camera": "0.981",
+    "offscreen_idle": true
+  },
+  {
+    "page": "solutions.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "14",
+    "cost_ms": "7.4",
+    "paused_idle": true,
+    "chapter_camera": "0.953",
+    "offscreen_idle": true
+  },
+  {
+    "page": "technology/index.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false,
+    "renderCount": "15",
+    "cost_ms": "12.1",
+    "paused_idle": true,
+    "offscreen_idle": true
+  },
+  {
+    "page": "contact.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "page": "insights.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "page": "commerce/shopify.html",
+    "width": 390,
+    "errors": [],
+    "overflow": false
+  }
+]
