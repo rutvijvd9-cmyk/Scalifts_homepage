@@ -31,6 +31,7 @@ export function SiteFooter() {
         <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
           <Link href="/about" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>About</Link>
           <Link href="/capabilities" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Capabilities</Link>
+          <Link href="/services" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Services</Link>
           <Link href="/solutions" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Solutions</Link>
           <Link href="/industries" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Industries</Link>
           <Link href="/insights" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Insights</Link>

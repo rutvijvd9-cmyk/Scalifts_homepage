@@ -30,6 +30,7 @@ export function SiteHeader() {
         <nav aria-label="Primary" style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: '14px' }}>
           <Link href="/about" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>About</Link>
           <Link href="/capabilities" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Capabilities</Link>
+          <Link href="/services" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Services</Link>
           <Link href="/solutions" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Solutions</Link>
           <Link href="/industries" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Industries</Link>
           <Link href="/insights" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Insights</Link>
