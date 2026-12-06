@@ -33,7 +33,11 @@ export function SiteFooter() {
           <Link href="/capabilities" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Capabilities</Link>
           <Link href="/solutions" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Solutions</Link>
           <Link href="/insights" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Insights</Link>
+          <Link href="/faq" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>FAQ</Link>
           <Link href="/contact" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Contact</Link>
+          <Link href="/privacy-policy" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Privacy</Link>
+          <Link href="/terms-of-service" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Terms</Link>
+          <Link href="/cookie-policy" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Cookies</Link>
         </div>
       </div>
     </footer>

@@ -2,8 +2,19 @@ import type { MetadataRoute } from 'next';
 import { articles, divisions, services } from '@/data/catalog';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalifts.com';
-  const staticRoutes = ['', '/about', '/capabilities', '/solutions', '/insights', '/contact'];
+  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.scalifts.com';
+  const staticRoutes = [
+    '',
+    '/about',
+    '/capabilities',
+    '/solutions',
+    '/insights',
+    '/faq',
+    '/contact',
+    '/privacy-policy',
+    '/terms-of-service',
+    '/cookie-policy',
+  ];
 
   return [
     ...staticRoutes.map((route) => ({ url: `${base}${route}` })),

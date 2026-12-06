@@ -13,7 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ division:
   const { division } = await params;
   const item = getDivision(division);
   if (!item) return {};
-  return { title: item.title, description: `${item.name} — ${item.h1}` };
+  return {
+    title: item.title,
+    description: `${item.name} — ${item.h1} Explore Scalifts capabilities and request a tailored consultation.`,
+    alternates: { canonical: `/capabilities/${division}` },
+  };
 }
 
 export default async function DivisionPage({ params }: { params: Promise<{ division: string }> }) {

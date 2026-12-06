@@ -14,9 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const svc = getService(slug);
   if (!svc) return {};
+  const name = svc.title.replace(' | Scalifts', '');
   return {
     title: svc.title,
-    description: `${svc.title.replace(' | Scalifts', '')} — ${svc.h1}`,
+    description: `${name} by Scalifts — ${svc.h1} Dedicated India-based execution for global brands. Request a consultation.`,
+    alternates: { canonical: `/services/${slug}` },
   };
 }
 

@@ -7,6 +7,7 @@ const page = insightsData as LegacyPageData;
 export const metadata: Metadata = {
   title: page.title,
   description: page.description,
+  alternates: { canonical: '/insights' },
 };
 
 export default function InsightsPage() {

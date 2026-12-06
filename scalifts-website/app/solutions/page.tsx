@@ -7,6 +7,7 @@ const page = solutionsData as LegacyPageData;
 export const metadata: Metadata = {
   title: page.title,
   description: page.description,
+  alternates: { canonical: '/solutions' },
 };
 
 export default function SolutionsPage() {

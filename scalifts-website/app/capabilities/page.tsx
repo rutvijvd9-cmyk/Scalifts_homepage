@@ -7,6 +7,7 @@ import { divisions, getServicesByDivision } from '@/data/catalog';
 export const metadata: Metadata = {
   title: 'Business Services & Capabilities | Scalifts',
   description: 'One partnership. Many capabilities across commerce, growth, technology, sales and support.',
+  alternates: { canonical: '/capabilities' },
 };
 
 export default function CapabilitiesPage() {
