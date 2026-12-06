@@ -127,10 +127,10 @@ export function LegacySceneHost({ page }: { page: LegacyPageData }) {
         document.removeEventListener(type, listener, options);
       }
 
-      // Release WebGL contexts for THIS page's canvases only (after listeners are detached)
+      // Release canvas backing buffers for THIS page without triggering webglcontextlost on unmount
       for (const canvas of pageCanvases) {
-        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+        canvas.width = 0;
+        canvas.height = 0;
       }
     };
   }, [page, router]);
