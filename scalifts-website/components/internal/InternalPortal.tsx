@@ -130,9 +130,10 @@ export function InternalPortal() {
           </h1>
           <form onSubmit={handleLogin} style={{ display: 'grid', gap: '14px' }}>
             <label style={{ display: 'grid', gap: '6px', fontSize: '14px' }}>
-              <span>Email</span>
+              <span>Username / ID</span>
               <input
-                type="email"
+                type="text"
+                autoComplete="username"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

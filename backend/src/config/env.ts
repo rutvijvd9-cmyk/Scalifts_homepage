@@ -7,7 +7,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1).default('postgresql://scalifts:scalifts_dev_password@localhost:5432/scalifts'),
   CORS_ORIGIN: z.string().default('http://localhost:4000,http://localhost:8000'),
   SESSION_TTL_HOURS: z.coerce.number().positive().default(12),
-  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_USERNAME: z.string().trim().min(3).optional(),
+  ADMIN_EMAIL: z.string().trim().min(3).optional(),
   ADMIN_PASSWORD: z.string().min(12).optional(),
 });
 

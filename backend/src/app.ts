@@ -13,11 +13,15 @@ import { createLeadsRouter } from './routes/leads.js';
 export function createApp(store: DataStore, options?: { disableRateLimit?: boolean }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
-      // shortcut: inline scripts/styles in prototype HTML require CSP disabled in dev; enforce strict CSP once frontend is bundled
-      contentSecurityPolicy: env.NODE_ENV === 'production' ? undefined : false,
+      // shortcut: inline scripts/styles in prototype HTML require CSP disabled in dev; enforce strict CSP in production
+      contentSecurityPolicy: env.NODE_ENV === 'production'
+        ? { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }
+        : false,
+      referrerPolicy: { policy: 'no-referrer' },
     })
   );
 
@@ -40,7 +44,7 @@ export function createApp(store: DataStore, options?: { disableRateLimit?: boole
   const noopLimiter = (_req: Request, _res: Response, next: NextFunction) => next();
   const loginLimiter = options?.disableRateLimit
     ? noopLimiter
-    : rateLimit({ windowMs: 15 * 60 * 1000, max: 15, standardHeaders: true, legacyHeaders: false });
+    : rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false });
   const enquiryLimiter = options?.disableRateLimit
     ? noopLimiter
     : rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false });
@@ -52,7 +56,10 @@ export function createApp(store: DataStore, options?: { disableRateLimit?: boole
   app.use('/api/auth/login', loginLimiter);
   app.use('/api/auth', createAuthRouter(store));
   app.use('/api/enquiries', enquiryLimiter, createEnquiriesRouter(store));
-  app.use('/api/leads', createLeadsRouter(store));
+  app.use('/api/leads', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  }, createLeadsRouter(store));
 
   if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));

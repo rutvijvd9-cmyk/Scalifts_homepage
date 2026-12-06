@@ -194,3 +194,41 @@ test('auth, session revocation, and RBAC on CRM leads', async () => {
     server.close();
   }
 });
+
+test('username/ID login and brute-force lockout after 5 failed attempts', async () => {
+  const { server, baseUrl, store } = await startTestServer();
+  try {
+    store.users.set('admin-id', {
+      id: 'admin-id',
+      email: 'Scalifts_admin_001!',
+      fullName: 'Scalifts Admin',
+      passwordHash: hashPassword('TestAdminPass!999'),
+      roleName: 'admin',
+      permissions: ['*'],
+      isActive: true,
+    });
+
+    const ok = await reqJson(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username: 'Scalifts_admin_001!', password: 'TestAdminPass!999' }),
+    });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.user.email, 'Scalifts_admin_001!');
+
+    for (let i = 0; i < 5; i++) {
+      const bad = await reqJson(baseUrl, '/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username: 'Scalifts_admin_001!', password: 'wrong-password' }),
+      });
+      assert.equal(bad.status, 401);
+    }
+
+    const locked = await reqJson(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username: 'Scalifts_admin_001!', password: 'TestAdminPass!999' }),
+    });
+    assert.equal(locked.status, 429);
+  } finally {
+    server.close();
+  }
+});

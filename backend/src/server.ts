@@ -18,7 +18,8 @@ const schemaPath = path.resolve(__dirname, '..', 'db', 'schema.sql');
 const schemaSql = await fs.readFile(schemaPath, 'utf8');
 await pool.query(schemaSql);
 
-if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD) {
+const adminId = env.ADMIN_USERNAME || env.ADMIN_EMAIL;
+if (adminId && env.ADMIN_PASSWORD) {
   const roleRes = await pool.query(`SELECT id FROM roles WHERE name = 'admin' LIMIT 1`);
   const roleId = roleRes.rows[0]?.id;
   if (roleId) {
@@ -26,7 +27,7 @@ if (env.ADMIN_EMAIL && env.ADMIN_PASSWORD) {
       `INSERT INTO users (email, full_name, password_hash, role_id)
        VALUES ($1, 'Scalifts Admin', $2, $3)
        ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, is_active = TRUE`,
-      [env.ADMIN_EMAIL, hashPassword(env.ADMIN_PASSWORD), roleId]
+      [adminId, hashPassword(env.ADMIN_PASSWORD), roleId]
     );
   }
 }
