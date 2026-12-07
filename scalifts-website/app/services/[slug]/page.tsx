@@ -7,7 +7,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { getService, getServicesByDivision, services } from '@/data/catalog';
 
 export function generateStaticParams() {
-  return services.filter((s) => s.slug !== 'shopify').map((s) => ({ slug: s.slug }));
+  return services.filter((s) => s.slug !== 'shopify' && s.slug !== 'amazon').map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
