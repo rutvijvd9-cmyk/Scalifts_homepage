@@ -6,9 +6,11 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { getService, getServicesByDivision, services } from '@/data/catalog';
 
+const customServiceSlugs = new Set(['shopify', 'amazon', 'seo', 'aeo']);
+
 export function generateStaticParams() {
   return services
-    .filter((s) => s.slug !== 'shopify' && s.slug !== 'amazon' && s.slug !== 'seo')
+    .filter((s) => !customServiceSlugs.has(s.slug))
     .map((s) => ({ slug: s.slug }));
 }
 
