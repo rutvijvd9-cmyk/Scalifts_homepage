@@ -27,13 +27,14 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: '14px' }}>
+        <nav aria-label="Primary" style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap', fontSize: '14px' }}>
           <Link href="/about" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>About</Link>
           <Link href="/capabilities" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Capabilities</Link>
           <Link href="/services" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Services</Link>
           <Link href="/solutions" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Solutions</Link>
           <Link href="/industries" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Industries</Link>
           <Link href="/insights" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>Insights</Link>
+          <Link href="/faq" style={{ color: 'var(--scalifts-charcoal)', textDecoration: 'none' }}>FAQ</Link>
           <Link
             href="/contact"
             style={{
@@ -43,7 +44,7 @@ export function SiteHeader() {
               textDecoration: 'none',
             }}
           >
-            Start a Conversation
+            Let’s talk ↗
           </Link>
         </nav>
       </div>
