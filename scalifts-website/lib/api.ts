@@ -128,6 +128,26 @@ export async function updateLead(
   return data.lead as LeadItem;
 }
 
+export type AnalyticsRange = '24h' | '7d' | '30d' | 'custom';
+
+export interface AnalyticsSummary {
+  range: AnalyticsRange;
+  from: string;
+  to: string;
+  totalViews: number;
+  bySource: Array<{ source: string; views: number }>;
+  byLocation: Array<{ country: string; city: string; views: number }>;
+  byPage: Array<{ path: string; views: number }>;
+  recentVisits: Array<{
+    path: string;
+    source: string;
+    country: string;
+    city: string;
+    ipAddress: string;
+    createdAt: string;
+  }>;
+}
+
 export async function deleteLead(token: string, id: string): Promise<void> {
   const res = await fetch(`/api/leads/${encodeURIComponent(id)}`, {
     method: 'DELETE',
@@ -137,4 +157,21 @@ export async function deleteLead(token: string, id: string): Promise<void> {
     const data = await res.json().catch(() => ({}));
     throw new Error(data?.error || 'Unable to delete enquiry.');
   }
+}
+
+export async function getAnalyticsSummary(
+  token: string,
+  params: { range: AnalyticsRange; from?: string; to?: string }
+): Promise<AnalyticsSummary> {
+  const qs = new URLSearchParams({ range: params.range });
+  if (params.range === 'custom') {
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+  }
+  const res = await fetch(`/api/analytics/summary?${qs.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data?.error || 'Unable to load analytics.');
+  return data as AnalyticsSummary;
 }

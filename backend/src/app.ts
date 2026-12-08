@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import type { DataStore } from './db/store.js';
+import { createAnalyticsRouter } from './routes/analytics.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createEnquiriesRouter } from './routes/enquiries.js';
 import { createLeadsRouter } from './routes/leads.js';
@@ -57,6 +58,9 @@ export function createApp(store: DataStore, options?: { disableRateLimit?: boole
   const enquiryLimiter = options?.disableRateLimit
     ? noopLimiter
     : rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false });
+  const trackLimiter = options?.disableRateLimit
+    ? noopLimiter
+    : rateLimit({ windowMs: 15 * 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false });
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', env: env.NODE_ENV });
@@ -69,6 +73,8 @@ export function createApp(store: DataStore, options?: { disableRateLimit?: boole
     res.setHeader('Cache-Control', 'no-store');
     next();
   }, createLeadsRouter(store));
+  app.use('/api/analytics/track', trackLimiter);
+  app.use('/api/analytics', createAnalyticsRouter(store));
 
   if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));

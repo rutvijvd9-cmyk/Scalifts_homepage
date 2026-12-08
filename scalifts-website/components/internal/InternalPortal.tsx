@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   deleteLead,
+  getAnalyticsSummary,
   getMe,
   listLeads,
   login,
   logout,
   updateLead,
+  type AnalyticsRange,
+  type AnalyticsSummary,
   type AuthUser,
   type LeadItem,
   type LeadPriority,
@@ -32,6 +35,29 @@ export function InternalPortal() {
   const [query, setQuery] = useState('');
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [feedback, setFeedback] = useState('');
+
+  const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>('24h');
+  const [customFrom, setCustomFrom] = useState(() => new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10));
+  const [customTo, setCustomTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
+  const [analyticsError, setAnalyticsError] = useState('');
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
+
+  const loadAnalytics = useCallback(
+    async (activeToken: string, range: AnalyticsRange, from?: string, to?: string) => {
+      setAnalyticsLoading(true);
+      setAnalyticsError('');
+      try {
+        const data = await getAnalyticsSummary(activeToken, { range, from, to });
+        setAnalytics(data);
+      } catch (err) {
+        setAnalyticsError(err instanceof Error ? err.message : 'Unable to load analytics.');
+      } finally {
+        setAnalyticsLoading(false);
+      }
+    },
+    []
+  );
 
   const loadLeads = useCallback(
     async (activeToken: string) => {
@@ -72,8 +98,9 @@ export function InternalPortal() {
   useEffect(() => {
     if (token && user) {
       void loadLeads(token);
+      void loadAnalytics(token, analyticsRange, customFrom, customTo);
     }
-  }, [token, user, loadLeads]);
+  }, [token, user, loadLeads, loadAnalytics, analyticsRange, customFrom, customTo]);
 
   async function handleLogin(e: FormEvent) {
     e.preventDefault();
@@ -214,6 +241,160 @@ export function InternalPortal() {
           </button>
         </div>
       </header>
+
+      <section style={{ margin: '24px 0 32px', border: '1px solid var(--scalifts-border)', backgroundColor: 'var(--scalifts-sandstone)', padding: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+          <div>
+            <p style={{ textTransform: 'uppercase', letterSpacing: '0.12em', fontSize: '11px', color: 'var(--scalifts-bronze)', margin: '0 0 4px' }}>
+              Website Traffic
+            </p>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 500, margin: 0 }}>
+              {analyticsLoading ? 'Loading...' : `${analytics?.totalViews ?? 0} Views`}
+            </h2>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            {([
+              ['24h', '24 Hours'],
+              ['7d', '1 Week'],
+              ['30d', '1 Month'],
+              ['custom', 'Custom Dates'],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setAnalyticsRange(value)}
+                style={{
+                  padding: '7px 12px',
+                  border: '1px solid var(--scalifts-border)',
+                  backgroundColor: analyticsRange === value ? 'var(--scalifts-navy)' : 'var(--scalifts-ivory)',
+                  color: analyticsRange === value ? 'var(--scalifts-ivory)' : 'var(--scalifts-charcoal)',
+                  cursor: 'pointer',
+                  fontSize: '13px',
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            {analyticsRange === 'custom' ? (
+              <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <input
+                  type="date"
+                  aria-label="From date"
+                  value={customFrom}
+                  onChange={(e) => setCustomFrom(e.target.value)}
+                  style={{ padding: '6px 8px', border: '1px solid var(--scalifts-border)', background: 'var(--scalifts-ivory)', fontSize: '13px' }}
+                />
+                <span style={{ fontSize: '13px', color: 'var(--scalifts-muted)' }}>to</span>
+                <input
+                  type="date"
+                  aria-label="To date"
+                  value={customTo}
+                  onChange={(e) => setCustomTo(e.target.value)}
+                  style={{ padding: '6px 8px', border: '1px solid var(--scalifts-border)', background: 'var(--scalifts-ivory)', fontSize: '13px' }}
+                />
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {analyticsError ? (
+          <p role="alert" style={{ margin: '0 0 12px', fontSize: '13px', color: '#8b2626' }}>
+            {analyticsError}
+          </p>
+        ) : null}
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          <div style={{ background: 'var(--scalifts-ivory)', border: '1px solid var(--scalifts-border)', padding: '14px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--scalifts-bronze)' }}>
+              Traffic Sources
+            </h3>
+            {!analytics || analytics.bySource.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--scalifts-muted)' }}>No source data yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: '6px', fontSize: '14px' }}>
+                {analytics.bySource.map((item) => (
+                  <div key={item.source} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                    <span>{item.source}</span>
+                    <strong>{item.views}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ background: 'var(--scalifts-ivory)', border: '1px solid var(--scalifts-border)', padding: '14px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--scalifts-bronze)' }}>
+              Locations (City &amp; Country)
+            </h3>
+            {!analytics || analytics.byLocation.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--scalifts-muted)' }}>No location data yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: '6px', fontSize: '14px' }}>
+                {analytics.byLocation.map((loc) => (
+                  <div key={`${loc.country}-${loc.city}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                    <span>{loc.city !== 'Unknown' ? `${loc.city}, ${loc.country}` : loc.country}</span>
+                    <strong>{loc.views}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ background: 'var(--scalifts-ivory)', border: '1px solid var(--scalifts-border)', padding: '14px' }}>
+            <h3 style={{ margin: '0 0 10px', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--scalifts-bronze)' }}>
+              Top Pages
+            </h3>
+            {!analytics || analytics.byPage.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '13px', color: 'var(--scalifts-muted)' }}>No page views yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: '6px', fontSize: '14px' }}>
+                {analytics.byPage.map((page) => (
+                  <div key={page.path} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{page.path}</span>
+                    <strong>{page.views}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div style={{ marginTop: '16px', background: 'var(--scalifts-ivory)', border: '1px solid var(--scalifts-border)', padding: '14px', overflowX: 'auto' }}>
+          <h3 style={{ margin: '0 0 10px', fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--scalifts-bronze)' }}>
+            Recent Visits (Link, Source, Location &amp; IP)
+          </h3>
+          {!analytics || analytics.recentVisits.length === 0 ? (
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--scalifts-muted)' }}>No visits recorded yet.</p>
+          ) : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--scalifts-border)', color: 'var(--scalifts-muted)' }}>
+                  <th style={{ padding: '6px 8px' }}>Time</th>
+                  <th style={{ padding: '6px 8px' }}>Visited Link</th>
+                  <th style={{ padding: '6px 8px' }}>Source</th>
+                  <th style={{ padding: '6px 8px' }}>Location</th>
+                  <th style={{ padding: '6px 8px' }}>IP Address</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analytics.recentVisits.map((v, idx) => (
+                  <tr key={`${v.createdAt}-${v.path}-${idx}`} style={{ borderBottom: '1px solid var(--scalifts-border)' }}>
+                    <td style={{ padding: '6px 8px', whiteSpace: 'nowrap', color: 'var(--scalifts-muted)' }}>
+                      {new Date(v.createdAt).toLocaleString()}
+                    </td>
+                    <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>{v.path}</td>
+                    <td style={{ padding: '6px 8px' }}>{v.source}</td>
+                    <td style={{ padding: '6px 8px' }}>
+                      {v.city !== 'Unknown' ? `${v.city}, ${v.country}` : v.country}
+                    </td>
+                    <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>{v.ipAddress}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
 
       <section style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', margin: '24px 0' }}>
         <input

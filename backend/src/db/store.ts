@@ -74,6 +74,35 @@ export interface LeadRecord {
   };
 }
 
+export interface PageViewInput {
+  path: string;
+  source: string;
+  referrer?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  country?: string;
+  city?: string;
+  ipAddress?: string;
+}
+
+export interface AnalyticsSummary {
+  from: string;
+  to: string;
+  totalViews: number;
+  bySource: Array<{ source: string; views: number }>;
+  byLocation: Array<{ country: string; city: string; views: number }>;
+  byPage: Array<{ path: string; views: number }>;
+  recentVisits: Array<{
+    path: string;
+    source: string;
+    country: string;
+    city: string;
+    ipAddress: string;
+    createdAt: string;
+  }>;
+}
+
 export interface DataStore {
   findUserByEmail(email: string): Promise<AuthUser | null>;
   findSessionByTokenHash(tokenHash: string): Promise<{ session: SessionRecord; user: AuthUser } | null>;
@@ -83,6 +112,8 @@ export interface DataStore {
   listLeads(filters: { status?: LeadStatus; priority?: LeadPriority; q?: string }): Promise<LeadRecord[]>;
   updateLead(id: string, patch: { status?: LeadStatus; priority?: LeadPriority; assignedTo?: string | null; tags?: string[]; notes?: string; nextFollowUpAt?: string | null }, actorUserId: string): Promise<LeadRecord | null>;
   deleteLead(id: string, actorUserId: string): Promise<boolean>;
+  recordPageView(input: PageViewInput): Promise<void>;
+  getAnalyticsSummary(from: Date, to: Date): Promise<AnalyticsSummary>;
   logAudit(actorUserId: string | null, action: string, entityType: string, entityId: string, metadata?: Record<string, unknown>): Promise<void>;
 }
 
@@ -320,6 +351,92 @@ export class PgStore implements DataStore {
     }
   }
 
+  async recordPageView(input: PageViewInput): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO page_views (path, source, referrer, utm_source, utm_medium, utm_campaign, country, city, ip_address)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [
+        input.path,
+        input.source,
+        input.referrer ?? null,
+        input.utmSource ?? null,
+        input.utmMedium ?? null,
+        input.utmCampaign ?? null,
+        input.country ?? null,
+        input.city ?? null,
+        input.ipAddress ?? null,
+      ]
+    );
+  }
+
+  async getAnalyticsSummary(from: Date, to: Date): Promise<AnalyticsSummary> {
+    const [totalRes, sourceRes, locRes, pageRes, recentRes] = await Promise.all([
+      this.pool.query(
+        `SELECT COUNT(*)::int AS total FROM page_views WHERE created_at >= $1 AND created_at <= $2`,
+        [from, to]
+      ),
+      this.pool.query(
+        `SELECT source, COUNT(*)::int AS views
+         FROM page_views
+         WHERE created_at >= $1 AND created_at <= $2
+         GROUP BY source
+         ORDER BY views DESC, source ASC
+         LIMIT 25`,
+        [from, to]
+      ),
+      this.pool.query(
+        `SELECT COALESCE(NULLIF(country, ''), 'Unknown') AS country,
+                COALESCE(NULLIF(city, ''), 'Unknown') AS city,
+                COUNT(*)::int AS views
+         FROM page_views
+         WHERE created_at >= $1 AND created_at <= $2
+         GROUP BY country, city
+         ORDER BY views DESC, country ASC, city ASC
+         LIMIT 30`,
+        [from, to]
+      ),
+      this.pool.query(
+        `SELECT path, COUNT(*)::int AS views
+         FROM page_views
+         WHERE created_at >= $1 AND created_at <= $2
+         GROUP BY path
+         ORDER BY views DESC, path ASC
+         LIMIT 20`,
+        [from, to]
+      ),
+      this.pool.query(
+        `SELECT path,
+                source,
+                COALESCE(NULLIF(country, ''), 'Unknown') AS country,
+                COALESCE(NULLIF(city, ''), 'Unknown') AS city,
+                COALESCE(NULLIF(ip_address, ''), 'Unknown') AS ip_address,
+                created_at
+         FROM page_views
+         WHERE created_at >= $1 AND created_at <= $2
+         ORDER BY created_at DESC
+         LIMIT 50`,
+        [from, to]
+      ),
+    ]);
+
+    return {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      totalViews: totalRes.rows[0]?.total ?? 0,
+      bySource: sourceRes.rows.map((r) => ({ source: r.source, views: r.views })),
+      byLocation: locRes.rows.map((r) => ({ country: r.country, city: r.city, views: r.views })),
+      byPage: pageRes.rows.map((r) => ({ path: r.path, views: r.views })),
+      recentVisits: recentRes.rows.map((r) => ({
+        path: r.path,
+        source: r.source,
+        country: r.country,
+        city: r.city,
+        ipAddress: r.ip_address,
+        createdAt: new Date(r.created_at).toISOString(),
+      })),
+    };
+  }
+
   async logAudit(actorUserId: string | null, action: string, entityType: string, entityId: string, metadata: Record<string, unknown> = {}): Promise<void> {
     await this.pool.query(
       `INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, metadata) VALUES ($1,$2,$3,$4,$5)`,
@@ -333,6 +450,7 @@ export class MemoryStore implements DataStore {
   sessions = new Map<string, SessionRecord>();
   enquiries = new Map<string, CreateEnquiryInput & { id: string; referenceNumber: string; createdAt: Date }>();
   leads = new Map<string, LeadRecord>();
+  pageViews: Array<PageViewInput & { createdAt: Date }> = [];
   audits: Array<{ actorUserId: string | null; action: string; entityType: string; entityId: string; metadata: Record<string, unknown> }> = [];
 
   async findUserByEmail(email: string): Promise<AuthUser | null> {
@@ -448,6 +566,56 @@ export class MemoryStore implements DataStore {
     if (existing.enquiryId) this.enquiries.delete(existing.enquiryId);
     await this.logAudit(actorUserId, 'lead.deleted', 'lead', id, { enquiryId: existing.enquiryId });
     return true;
+  }
+
+  async recordPageView(input: PageViewInput): Promise<void> {
+    this.pageViews.push({ ...input, createdAt: new Date() });
+  }
+
+  async getAnalyticsSummary(from: Date, to: Date): Promise<AnalyticsSummary> {
+    const filtered = this.pageViews.filter((v) => v.createdAt >= from && v.createdAt <= to);
+    const sourceMap = new Map<string, number>();
+    const locMap = new Map<string, { country: string; city: string; views: number }>();
+    const pageMap = new Map<string, number>();
+
+    for (const v of filtered) {
+      sourceMap.set(v.source, (sourceMap.get(v.source) ?? 0) + 1);
+      const country = v.country?.trim() || 'Unknown';
+      const city = v.city?.trim() || 'Unknown';
+      const locKey = `${country}\0${city}`;
+      const existingLoc = locMap.get(locKey);
+      if (existingLoc) existingLoc.views += 1;
+      else locMap.set(locKey, { country, city, views: 1 });
+      pageMap.set(v.path, (pageMap.get(v.path) ?? 0) + 1);
+    }
+
+    return {
+      from: from.toISOString(),
+      to: to.toISOString(),
+      totalViews: filtered.length,
+      bySource: [...sourceMap.entries()]
+        .map(([source, views]) => ({ source, views }))
+        .sort((a, b) => b.views - a.views || a.source.localeCompare(b.source))
+        .slice(0, 25),
+      byLocation: [...locMap.values()]
+        .sort((a, b) => b.views - a.views || a.country.localeCompare(b.country))
+        .slice(0, 30),
+      byPage: [...pageMap.entries()]
+        .map(([path, views]) => ({ path, views }))
+        .sort((a, b) => b.views - a.views || a.path.localeCompare(b.path))
+        .slice(0, 20),
+      recentVisits: [...filtered]
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .slice(0, 50)
+        .map((v) => ({
+          path: v.path,
+          source: v.source,
+          country: v.country?.trim() || 'Unknown',
+          city: v.city?.trim() || 'Unknown',
+          ipAddress: v.ipAddress?.trim() || 'Unknown',
+          createdAt: v.createdAt.toISOString(),
+        })),
+    };
   }
 
   async logAudit(actorUserId: string | null, action: string, entityType: string, entityId: string, metadata: Record<string, unknown> = {}): Promise<void> {

@@ -251,3 +251,77 @@ test('username/ID login and brute-force lockout after 5 failed attempts', async 
     server.close();
   }
 });
+
+test('analytics tracking classifies sources, resolves city/country, and enforces auth on summary', async () => {
+  const { server, baseUrl } = await startTestServer();
+  try {
+    const unauth = await reqJson(baseUrl, '/api/analytics/summary?range=24h');
+    assert.equal(unauth.status, 401);
+
+    const t1 = await reqJson(baseUrl, '/api/analytics/track', {
+      method: 'POST',
+      headers: {
+        'x-vercel-ip-country': 'IN',
+        'x-vercel-ip-city': 'Bhavnagar',
+        'x-forwarded-for': '203.0.113.42',
+      },
+      body: JSON.stringify({ path: '/', referrer: 'https://www.google.com/search?q=scalifts' }),
+    });
+    assert.equal(t1.status, 202);
+
+    const t2 = await reqJson(baseUrl, '/api/analytics/track', {
+      method: 'POST',
+      headers: { 'x-vercel-ip-country': 'US', 'x-vercel-ip-city': 'New%20York' },
+      body: JSON.stringify({ path: '/services', referrer: 'https://www.linkedin.com/feed/' }),
+    });
+    assert.equal(t2.status, 202);
+
+    const t3 = await reqJson(baseUrl, '/api/analytics/track', {
+      method: 'POST',
+      body: JSON.stringify({ path: '/contact', utmSource: 'instagram' }),
+    });
+    assert.equal(t3.status, 202);
+
+    // Internal portal path should not be recorded
+    const tSkip = await reqJson(baseUrl, '/api/analytics/track', {
+      method: 'POST',
+      body: JSON.stringify({ path: '/ops-portal-9k2x' }),
+    });
+    assert.equal(tSkip.status, 202);
+
+    const loginRes = await reqJson(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'admin@scalifts.com', password: 'StrongPass!123' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const token = loginRes.body.token as string;
+
+    const sum24 = await reqJson(baseUrl, '/api/analytics/summary?range=24h', {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(sum24.status, 200);
+    assert.equal(sum24.body.totalViews, 3);
+    assert.deepEqual(
+      sum24.body.bySource.map((s: { source: string }) => s.source).sort(),
+      ['Google', 'Instagram', 'LinkedIn']
+    );
+    assert.ok(
+      sum24.body.byLocation.some((l: { country: string; city: string }) => l.country === 'India' && l.city === 'Bhavnagar')
+    );
+    assert.ok(
+      sum24.body.byLocation.some((l: { country: string; city: string }) => l.country === 'United States' && l.city === 'New York')
+    );
+    assert.ok(
+      sum24.body.recentVisits.some((v: { path: string; ipAddress: string }) => v.path === '/' && v.ipAddress === '203.0.113.42')
+    );
+
+    const today = new Date().toISOString().slice(0, 10);
+    const sumCustom = await reqJson(baseUrl, `/api/analytics/summary?range=custom&from=${today}&to=${today}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(sumCustom.status, 200);
+    assert.equal(sumCustom.body.totalViews, 3);
+  } finally {
+    server.close();
+  }
+});
