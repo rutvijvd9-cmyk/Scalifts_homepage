@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { getService, getServicesByDivision, services } from '@/data/catalog';
 
-const customServiceSlugs = new Set(['shopify', 'amazon', 'seo', 'aeo', 'geo', 'ecommerce-websites', 'meta-advertising', 'ai-chatbots', 'whatsapp-api', 'custom-crm', 'website-optimization']);
+const customServiceSlugs = new Set(['shopify', 'amazon', 'seo', 'aeo', 'geo', 'ecommerce-websites', 'meta-advertising', 'ai-chatbots', 'whatsapp-api', 'custom-crm', 'website-optimization', 'application-development']);
 
 export function generateStaticParams() {
   return services
