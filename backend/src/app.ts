@@ -41,6 +41,15 @@ export function createApp(store: DataStore, options?: { disableRateLimit?: boole
 
   app.use(express.json({ limit: '100kb' }));
 
+  app.use((_req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet, noimageindex');
+    next();
+  });
+
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').send('User-agent: *\nDisallow: /\n');
+  });
+
   const noopLimiter = (_req: Request, _res: Response, next: NextFunction) => next();
   const loginLimiter = options?.disableRateLimit
     ? noopLimiter
