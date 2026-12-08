@@ -258,9 +258,11 @@ test('analytics tracking classifies sources, resolves city/country, and enforces
     const unauth = await reqJson(baseUrl, '/api/analytics/summary?range=24h');
     assert.equal(unauth.status, 401);
 
+    const browserUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36';
     const t1 = await reqJson(baseUrl, '/api/analytics/track', {
       method: 'POST',
       headers: {
+        'user-agent': browserUa,
         'x-vercel-ip-country': 'IN',
         'x-vercel-ip-city': 'Bhavnagar',
         'x-forwarded-for': '203.0.113.42',
@@ -271,16 +273,29 @@ test('analytics tracking classifies sources, resolves city/country, and enforces
 
     const t2 = await reqJson(baseUrl, '/api/analytics/track', {
       method: 'POST',
-      headers: { 'x-vercel-ip-country': 'US', 'x-vercel-ip-city': 'New%20York' },
+      headers: {
+        'user-agent': browserUa,
+        'x-vercel-ip-country': 'US',
+        'x-vercel-ip-city': 'New%20York',
+      },
       body: JSON.stringify({ path: '/services', referrer: 'https://www.linkedin.com/feed/' }),
     });
     assert.equal(t2.status, 202);
 
     const t3 = await reqJson(baseUrl, '/api/analytics/track', {
       method: 'POST',
+      headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1' },
       body: JSON.stringify({ path: '/contact', utmSource: 'instagram' }),
     });
     assert.equal(t3.status, 202);
+
+    // Bot / uptime monitor should be ignored
+    const tBot = await reqJson(baseUrl, '/api/analytics/track', {
+      method: 'POST',
+      headers: { 'user-agent': 'UptimeRobot/2.0' },
+      body: JSON.stringify({ path: '/' }),
+    });
+    assert.equal(tBot.status, 202);
 
     // Internal portal path should not be recorded
     const tSkip = await reqJson(baseUrl, '/api/analytics/track', {
@@ -312,7 +327,7 @@ test('analytics tracking classifies sources, resolves city/country, and enforces
       sum24.body.byLocation.some((l: { country: string; city: string }) => l.country === 'United States' && l.city === 'New York')
     );
     assert.ok(
-      sum24.body.recentVisits.some((v: { path: string; ipAddress: string }) => v.path === '/' && v.ipAddress === '203.0.113.42')
+      sum24.body.recentVisits.some((v: { path: string; ipAddress: string; device: string }) => v.path === '/' && v.ipAddress === '203.0.113.42' && v.device === 'Desktop · Chrome')
     );
 
     const today = new Date().toISOString().slice(0, 10);

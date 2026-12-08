@@ -373,6 +373,7 @@ export function InternalPortal() {
                   <th style={{ padding: '6px 8px' }}>Visited Link</th>
                   <th style={{ padding: '6px 8px' }}>Source</th>
                   <th style={{ padding: '6px 8px' }}>Location</th>
+                  <th style={{ padding: '6px 8px' }}>Device</th>
                   <th style={{ padding: '6px 8px' }}>IP Address</th>
                 </tr>
               </thead>
@@ -387,6 +388,7 @@ export function InternalPortal() {
                     <td style={{ padding: '6px 8px' }}>
                       {v.city !== 'Unknown' ? `${v.city}, ${v.country}` : v.country}
                     </td>
+                    <td style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{v.device}</td>
                     <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>{v.ipAddress}</td>
                   </tr>
                 ))}

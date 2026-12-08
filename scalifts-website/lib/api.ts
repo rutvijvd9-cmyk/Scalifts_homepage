@@ -144,6 +144,7 @@ export interface AnalyticsSummary {
     country: string;
     city: string;
     ipAddress: string;
+    device: string;
     createdAt: string;
   }>;
 }

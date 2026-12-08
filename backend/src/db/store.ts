@@ -84,6 +84,7 @@ export interface PageViewInput {
   country?: string;
   city?: string;
   ipAddress?: string;
+  device?: string;
 }
 
 export interface AnalyticsSummary {
@@ -99,6 +100,7 @@ export interface AnalyticsSummary {
     country: string;
     city: string;
     ipAddress: string;
+    device: string;
     createdAt: string;
   }>;
 }
@@ -353,8 +355,8 @@ export class PgStore implements DataStore {
 
   async recordPageView(input: PageViewInput): Promise<void> {
     await this.pool.query(
-      `INSERT INTO page_views (path, source, referrer, utm_source, utm_medium, utm_campaign, country, city, ip_address)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      `INSERT INTO page_views (path, source, referrer, utm_source, utm_medium, utm_campaign, country, city, ip_address, device)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         input.path,
         input.source,
@@ -365,6 +367,7 @@ export class PgStore implements DataStore {
         input.country ?? null,
         input.city ?? null,
         input.ipAddress ?? null,
+        input.device ?? null,
       ]
     );
   }
@@ -410,6 +413,7 @@ export class PgStore implements DataStore {
                 COALESCE(NULLIF(country, ''), 'Unknown') AS country,
                 COALESCE(NULLIF(city, ''), 'Unknown') AS city,
                 COALESCE(NULLIF(ip_address, ''), 'Unknown') AS ip_address,
+                COALESCE(NULLIF(device, ''), 'Unknown') AS device,
                 created_at
          FROM page_views
          WHERE created_at >= $1 AND created_at <= $2
@@ -432,6 +436,7 @@ export class PgStore implements DataStore {
         country: r.country,
         city: r.city,
         ipAddress: r.ip_address,
+        device: r.device,
         createdAt: new Date(r.created_at).toISOString(),
       })),
     };
@@ -613,6 +618,7 @@ export class MemoryStore implements DataStore {
           country: v.country?.trim() || 'Unknown',
           city: v.city?.trim() || 'Unknown',
           ipAddress: v.ipAddress?.trim() || 'Unknown',
+          device: v.device?.trim() || 'Unknown',
           createdAt: v.createdAt.toISOString(),
         })),
     };

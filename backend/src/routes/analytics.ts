@@ -118,6 +118,25 @@ function parseDateBound(raw: string, endOfDay: boolean): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+const BOT_UA_PATTERN =
+  /bot|crawl|spider|slurp|headless|puppeteer|playwright|lighthouse|uptimerobot|pingdom|statuscake|datadog|newrelic|curl|wget|python-requests|httpx|aiohttp|go-http-client|axios|node-fetch|undici|scrapy|semrush|ahrefs|mj12bot|bytespider|gptbot|claudebot|bingpreview|facebookexternalhit|whatsapp|telegrambot|slackbot|discordbot/i;
+
+function isBotUserAgent(ua: string): boolean {
+  return !ua || BOT_UA_PATTERN.test(ua);
+}
+
+function parseDevice(ua: string): string {
+  const isMobile = /mobile|android|iphone|ipad|ipod/i.test(ua);
+  const kind = isMobile ? 'Mobile' : 'Desktop';
+  let browser = 'Browser';
+  if (/edg\//i.test(ua)) browser = 'Edge';
+  else if (/opr\/|opera/i.test(ua)) browser = 'Opera';
+  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
+  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
+  else if (/safari/i.test(ua)) browser = 'Safari';
+  return `${kind} · ${browser}`;
+}
+
 export function createAnalyticsRouter(store: DataStore): Router {
   const router = Router();
   const { requireAuth, requirePermission } = createAuthMiddleware(store);
@@ -130,7 +149,8 @@ export function createAnalyticsRouter(store: DataStore): Router {
     }
 
     const { path, referrer, utmSource, utmMedium, utmCampaign, country: bodyCountry, city: bodyCity } = parsed.data;
-    if (path.startsWith('/ops-portal-9k2x') || path.startsWith('/api')) {
+    const ua = req.get('user-agent') || '';
+    if (path.startsWith('/ops-portal-9k2x') || path.startsWith('/api') || isBotUserAgent(ua)) {
       res.status(202).json({ ok: true });
       return;
     }
@@ -139,6 +159,7 @@ export function createAnalyticsRouter(store: DataStore): Router {
     const { country, city } = resolveGeo(req, bodyCountry, bodyCity);
     const forwarded = req.get('x-forwarded-for')?.split(',')[0]?.trim();
     const ipAddress = (forwarded || req.ip || '').slice(0, 64) || undefined;
+    const device = parseDevice(ua);
 
     await store.recordPageView({
       path,
@@ -150,6 +171,7 @@ export function createAnalyticsRouter(store: DataStore): Router {
       country,
       city,
       ipAddress,
+      device,
     });
 
     res.status(202).json({ ok: true });

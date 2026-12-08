@@ -120,10 +120,12 @@ CREATE TABLE IF NOT EXISTS page_views (
   country VARCHAR(100),
   city VARCHAR(120),
   ip_address VARCHAR(64),
+  device VARCHAR(64),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE page_views ADD COLUMN IF NOT EXISTS ip_address VARCHAR(64);
+ALTER TABLE page_views ADD COLUMN IF NOT EXISTS device VARCHAR(64);
 
 CREATE INDEX IF NOT EXISTS idx_page_views_created_at ON page_views(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_page_views_source ON page_views(source);
